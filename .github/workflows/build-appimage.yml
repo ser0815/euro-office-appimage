@@ -23,13 +23,14 @@ jobs:
       - name: Stabile Version bestimmen
         id: v
         run: |
+          LATEST_TAG=$(gh api repos/Euro-Office/DesktopEditors/releases/latest --jq .tag_name)
+          LATEST_V="${LATEST_TAG#v}"
+
           if [ -n "${{ inputs.version }}" ]; then
             V="${{ inputs.version }}"
             V="${V#v}"
           else
-            # /releases/latest liefert bei GitHub immer nur das neueste nicht-Pre-Release
-            TAG=$(gh api repos/Euro-Office/DesktopEditors/releases/latest --jq .tag_name)
-            V="${TAG#v}"
+            V="$LATEST_V"
           fi
 
           # Prüfen, ob die Version auf Pre-Release-Bezeichnungen (alpha, beta, rc, dev, preview) hindeutet
@@ -47,6 +48,7 @@ jobs:
           fi
 
           echo "version=$V" >> $GITHUB_OUTPUT
+          echo "latest_version=$LATEST_V" >> $GITHUB_OUTPUT
 
       - name: Prüfen ob Release im eigenen Repo bereits existiert
         id: check
@@ -73,6 +75,21 @@ jobs:
         if: steps.check.outputs.exists == 'false'
         run: |
           V="${{ steps.v.outputs.version }}"
-          gh release create "v${V}" "Euro-Office-${V}-x86_64.AppImage" \
+          LATEST_V="${{ steps.v.outputs.latest_version }}"
+          APPIMAGE="Euro-Office-${V}-x86_64.AppImage"
+          ZSYNC="${APPIMAGE}.zsync"
+
+          ASSETS=("$APPIMAGE")
+          if [ -f "$ZSYNC" ]; then
+            ASSETS+=("$ZSYNC")
+          fi
+
+          RELEASE_FLAGS=()
+          if [ "$V" != "$LATEST_V" ]; then
+            RELEASE_FLAGS+=(--latest=false)
+          fi
+
+          gh release create "v${V}" "${ASSETS[@]}" \
+            "${RELEASE_FLAGS[@]}" \
             --title "Euro-Office ${V} (AppImage)" \
             --notes "Inoffizielles AppImage-Paket für Euro-Office DesktopEditors ${V} (x86_64)."
