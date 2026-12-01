@@ -103,6 +103,19 @@ ARCH=x86_64 ./appimagetool --appimage-extract-and-run -n --comp zstd \
   AppDir "${ROOT_DIR}/${OUT}"
 chmod +x "${ROOT_DIR}/${OUT}"
 
+# .zsync-Datei sicher nach ROOT_DIR holen, falls appimagetool sie in WORK abgelegt hat
+ZSYNC_OUT="${ROOT_DIR}/${OUT}.zsync"
+if [ ! -f "$ZSYNC_OUT" ]; then
+  if [ -f "${WORK}/${OUT}.zsync" ]; then
+    cp "${WORK}/${OUT}.zsync" "$ZSYNC_OUT"
+  else
+    FOUND_ZSYNC="$(find "$WORK" "$ROOT_DIR" -maxdepth 2 -name '*.zsync' | head -n 1 || true)"
+    if [ -n "$FOUND_ZSYNC" ]; then
+      cp "$FOUND_ZSYNC" "$ZSYNC_OUT"
+    fi
+  fi
+fi
+
 echo
 echo "Fertig: ${ROOT_DIR}/${OUT}"
 echo "Zum Aufräumen: rm -rf '${WORK}'"
