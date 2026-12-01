@@ -37,4 +37,5 @@ chmod +x build-euro-office-appimage.sh
 ## Lizenzen
 
 - **Build-Skript & Workflow:** Die Dateien `build-euro-office-appimage.sh` und `.github/workflows/build-appimage.yml` in diesem Repository stehen unter der [MIT-Lizenz](LICENSE).
+- **AppImage-Runtime:** Die in den fertigen `.AppImage`-Dateien eingebettete Laufzeitumgebung stammt aus [AppImage/type2-runtime](https://github.com/AppImage/type2-runtime) und steht unter der **MIT-Lizenz**.
 - **Euro-Office / Enthaltene Software:** Die verpackten Anwendungsdateien stammen unverändert aus den Releases von [Euro-Office/DesktopEditors](https://github.com/Euro-Office/DesktopEditors) und unterliegen den dort geltenden Lizenzbedingungen (u. a. **AGPL-3.0** sowie weiteren Drittanbieter-Lizenzen im jeweiligen Release-Archiv). Der zugehörige Quellcode ist im Upstream-Repository verfügbar.
