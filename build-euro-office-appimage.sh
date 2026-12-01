@@ -97,7 +97,7 @@ fi
 chmod -R a+rX AppDir
 find AppDir/opt -type f -iname '*euro-office*' -exec chmod +x {} + 2>/dev/null || true
 
-ARCH=x86_64 ./appimagetool --appimage-extract-and-run -n --comp zstd AppDir "../$OUT"
+ARCH=x86_64 ./appimagetool --appimage-extract-and-run -n --comp zstd -u "gh-releases-zsync|ser0815|euro-office-appimage|latest|*.AppImage" AppDir "../$OUT"
 chmod +x "../$OUT"
 
 echo
