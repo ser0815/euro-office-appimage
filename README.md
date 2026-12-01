@@ -23,3 +23,18 @@ Voraussetzungen (Debian/Ubuntu):
 
 ```bash
 sudo apt install curl xz-utils squashfs-tools
+```
+
+Ausführen:
+
+```bash
+chmod +x build-euro-office-appimage.sh
+./build-euro-office-appimage.sh 9.3.8
+```
+
+*(Ohne Versionsangabe wird standardmäßig die im Skript hinterlegte Version verwendet.)*
+
+## Lizenzen
+
+- **Build-Skript & Workflow:** Die Dateien `build-euro-office-appimage.sh` und `.github/workflows/build-appimage.yml` in diesem Repository stehen unter der [MIT-Lizenz](LICENSE).
+- **Euro-Office / Enthaltene Software:** Die verpackten Anwendungsdateien stammen unverändert aus den Releases von [Euro-Office/DesktopEditors](https://github.com/Euro-Office/DesktopEditors) und unterliegen den dort geltenden Lizenzbedingungen (u. a. **AGPL-3.0** sowie weiteren Drittanbieter-Lizenzen im jeweiligen Release-Archiv). Der zugehörige Quellcode ist im Upstream-Repository verfügbar.
