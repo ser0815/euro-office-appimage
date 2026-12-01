@@ -3,7 +3,7 @@
 Dieses Repository enthält ein automatisiertes Build-Skript sowie einen GitHub-Actions-Workflow, um aus stabilen Linux-Release-Archiven von [Euro-Office DesktopEditors](https://github.com/Euro-Office/DesktopEditors) ein **x86_64 AppImage** zu erstellen – inklusive Unterstützung für Updates über **Gear Lever**.
 
 > **Hinweis / Disclaimer:**  
-> Dies ist ein **inoffizielles Community-Projekt** und steht in keiner Verbindung zu den Entwicklern oder Markeninhabern von Euro-Office. Alle Marken, Namen und Icons gehören ihren jeweiligen Rechteinhabern.
+> Dies ist ein **inoffizielles Community-Projekt** und steht in keiner Verbindung zu den Entwicklern oder Markeninhabern von Euro-Office. Alle Marken, Namen und Icons gehören ihren jeweiligen Rechteinhabern. Sollten die Original-Entwickler künftig selbst ein offizielles AppImage bereitstellen, wird dieses Repository obsolet.
 
 ## Funktionsweise & Kompatibilität
 
