@@ -34,7 +34,7 @@ jobs:
           fi
 
           # Prüfen, ob die Version auf Pre-Release-Bezeichnungen (alpha, beta, rc, dev, preview) hindeutet
-          if echo "$V" | grep -qiE '(alpha|beta|rc|dev|preview)'; then
+          if printf '%s\n' "$V" | grep -qiE -- '(alpha|beta|rc|dev|preview)'; then
             echo "Abbruch: Version $V ist eine Pre-Release-Version."
             exit 1
           fi
@@ -47,16 +47,16 @@ jobs:
             exit 1
           fi
 
-          echo "version=$V" >> $GITHUB_OUTPUT
-          echo "latest_version=$LATEST_V" >> $GITHUB_OUTPUT
+          echo "version=$V" >> "$GITHUB_OUTPUT"
+          echo "latest_version=$LATEST_V" >> "$GITHUB_OUTPUT"
 
       - name: Prüfen ob Release im eigenen Repo bereits existiert
         id: check
         run: |
           if gh release view "v${{ steps.v.outputs.version }}" >/dev/null 2>&1; then
-            echo "exists=true" >> $GITHUB_OUTPUT
+            echo "exists=true" >> "$GITHUB_OUTPUT"
           else
-            echo "exists=false" >> $GITHUB_OUTPUT
+            echo "exists=false" >> "$GITHUB_OUTPUT"
           fi
 
       - name: Abhängigkeiten installieren
@@ -78,6 +78,8 @@ jobs:
           LATEST_V="${{ steps.v.outputs.latest_version }}"
           APPIMAGE="Euro-Office-${V}-x86_64.AppImage"
           ZSYNC="${APPIMAGE}.zsync"
+
+          ls -la "$APPIMAGE" "$ZSYNC" 2>/dev/null || true
 
           ASSETS=("$APPIMAGE")
           if [ -f "$ZSYNC" ]; then
