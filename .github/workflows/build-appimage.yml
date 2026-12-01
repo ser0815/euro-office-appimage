@@ -2,7 +2,7 @@ name: Build Euro-Office AppImage
 
 on:
   schedule:
-    - cron: "0 6 * * *"        # täglich 06:00 UTC
+    - cron: "0 6 * * *" # täglich 06:00 UTC
   workflow_dispatch:
     inputs:
       version:
@@ -32,36 +32,47 @@ jobs:
             V="${TAG#v}"
           fi
 
-          # Sicherheitsprüfung: Pre-Releases (alpha, beta, rc, dev, preview) blockieren
-          if echo "$V" | grep -qiE '-(alpha|beta|rc|dev|preview)'; then
-            echo "Abbruch: '$V' ist ein Pre-Release. Es werden nur stabile Versionen gebaut."
-            echo "build=false" >> "$GITHUB_OUTPUT"
-            exit 0
+          # Prüfen, ob die Version auf Pre-Release-Bezeichnungen (alpha, beta, rc, dev, preview) hindeutet
+          if echo "$V" | grep -qiE '(alpha|beta|rc|dev|preview)'; then
+            echo "Abbruch: Version $V ist eine Pre-Release-Version."
+            exit 1
           fi
 
-          echo "version=$V" >> "$GITHUB_OUTPUT"
+          # Zusätzlich über GitHub-API prüfen, ob das Upstream-Release als prerelease markiert ist
+          IS_PRE=$(gh api "repos/Euro-Office/DesktopEditors/releases/tags/v${V}" --jq '.prerelease' 2>/dev/null || \
+                   gh api "repos/Euro-Office/DesktopEditors/releases/tags/${V}" --jq '.prerelease' 2>/dev/null || echo "false")
+          if [ "$IS_PRE" = "true" ]; then
+            echo "Abbruch: Release $V ist auf GitHub als Pre-Release markiert."
+            exit 1
+          fi
 
-          if gh release view "v$V" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1 && [ -z "${{ inputs.version }}" ]; then
-            echo "build=false" >> "$GITHUB_OUTPUT"
-            echo "v$V existiert bereits, nichts zu tun."
+          echo "version=$V" >> $GITHUB_OUTPUT
+
+      - name: Prüfen ob Release im eigenen Repo bereits existiert
+        id: check
+        run: |
+          if gh release view "v${{ steps.v.outputs.version }}" >/dev/null 2>&1; then
+            echo "exists=true" >> $GITHUB_OUTPUT
           else
-            echo "build=true" >> "$GITHUB_OUTPUT"
+            echo "exists=false" >> $GITHUB_OUTPUT
           fi
 
       - name: Abhängigkeiten installieren
-        if: steps.v.outputs.build == 'true'
-        run: sudo apt-get update && sudo apt-get install -y squashfs-tools xz-utils
+        if: steps.check.outputs.exists == 'false'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y curl xz-utils squashfs-tools libfuse2
 
       - name: AppImage bauen
-        if: steps.v.outputs.build == 'true'
-        run: ./build-euro-office-appimage.sh "${{ steps.v.outputs.version }}"
+        if: steps.check.outputs.exists == 'false'
+        run: |
+          chmod +x build-euro-office-appimage.sh
+          ./build-euro-office-appimage.sh "${{ steps.v.outputs.version }}"
 
       - name: Release veröffentlichen
-        if: steps.v.outputs.build == 'true'
+        if: steps.check.outputs.exists == 'false'
         run: |
           V="${{ steps.v.outputs.version }}"
-          F="Euro-Office-${V}-x86_64.AppImage"
-          gh release delete "v$V" --yes --cleanup-tag 2>/dev/null || true
-          gh release create "v$V" "$F" \
-            --title "Euro-Office $V (AppImage)" \
-            --notes "Automatisch gebaut aus https://github.com/Euro-Office/DesktopEditors/releases/tag/v$V"
+          gh release create "v${V}" "Euro-Office-${V}-x86_64.AppImage" \
+            --title "Euro-Office ${V} (AppImage)" \
+            --notes "Inoffizielles AppImage-Paket für Euro-Office DesktopEditors ${V} (x86_64)."
