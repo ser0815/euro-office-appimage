@@ -6,8 +6,8 @@ set -euo pipefail
 VERSION="${1:-9.3.8}"
 VERSION="${VERSION#v}"
 
-# Pre-Releases auch bei lokalem Aufruf ablehnen
-if echo "$VERSION" | grep -qiE '-(alpha|beta|rc|dev|preview)'; then
+# Pre-Releases auch bei lokalem Aufruf ablehnen (-- verhindert Option-Parsing bei führendem '-')
+if printf '%s\n' "$VERSION" | grep -qiE -- '-(alpha|beta|rc|dev|preview)'; then
   echo "Fehler: '$VERSION' ist ein Pre-Release. Nur stabile Versionen sind erlaubt." >&2
   exit 1
 fi
@@ -17,7 +17,8 @@ REPO="Euro-Office/DesktopEditors"
 FALLBACK_URL="https://github.com/${REPO}/releases/download/${TAG}/euro-office-euro-office-${VERSION}-0-x86_64.tar.xz"
 APPIMAGETOOL_URL="https://github.com/AppImage/appimagetool/releases/download/continuous/appimagetool-x86_64.AppImage"
 OUT="Euro-Office-${VERSION}-x86_64.AppImage"
-WORK="$(pwd)/euro-office-build"
+ROOT_DIR="$(pwd)"
+WORK="${ROOT_DIR}/euro-office-build"
 
 mkdir -p "$WORK" && cd "$WORK"
 
@@ -97,9 +98,11 @@ fi
 chmod -R a+rX AppDir
 find AppDir/opt -type f -iname '*euro-office*' -exec chmod +x {} + 2>/dev/null || true
 
-ARCH=x86_64 ./appimagetool --appimage-extract-and-run -n --comp zstd -u "gh-releases-zsync|ser0815|euro-office-appimage|latest|*.AppImage" AppDir "../$OUT"
-chmod +x "../$OUT"
+ARCH=x86_64 ./appimagetool --appimage-extract-and-run -n --comp zstd \
+  -u "gh-releases-zsync|ser0815|euro-office-appimage|latest|*.AppImage.zsync" \
+  AppDir "${ROOT_DIR}/${OUT}"
+chmod +x "${ROOT_DIR}/${OUT}"
 
 echo
-echo "Fertig: $(cd .. && pwd)/$OUT"
-echo "Zum Aufräumen: rm -rf '$WORK'"
+echo "Fertig: ${ROOT_DIR}/${OUT}"
+echo "Zum Aufräumen: rm -rf '${WORK}'"
