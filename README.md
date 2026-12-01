@@ -13,7 +13,7 @@ Dieses Repository enthält ein automatisiertes Build-Skript sowie einen GitHub-A
 
 ## Installation & Updates mit Gear Lever
 
-1. Lade die aktuelle `.AppImage`-Datei aus dem Bereich **Releases** dieses Repositories herunter (vorausgesetzt, das Repository ist öffentlich bzw. für Gear Lever zugänglich).
+1. Lade die aktuelle `.AppImage`-Datei aus dem Bereich **Releases** dieses Repositories herunter.
 2. Öffne die Datei mit **Gear Lever** und wähle *Move to AppImage folder* / *Integrate*.
 3. Zukünftige stabile Releases dieses Repositories können anschließend über Gear Lever aktualisiert werden. *(Bei einem privaten Repository muss der Download neuer AppImages ggf. manuell erfolgen.)*
 
