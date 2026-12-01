@@ -1,0 +1,67 @@
+name: Build Euro-Office AppImage
+
+on:
+  schedule:
+    - cron: "0 6 * * *"        # täglich 06:00 UTC
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Stabile Version erzwingen (z. B. 9.3.8 oder 9.3.5-2), leer = neuestes stabiles Release"
+        required: false
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Stabile Version bestimmen
+        id: v
+        run: |
+          if [ -n "${{ inputs.version }}" ]; then
+            V="${{ inputs.version }}"
+            V="${V#v}"
+          else
+            # /releases/latest liefert bei GitHub immer nur das neueste nicht-Pre-Release
+            TAG=$(gh api repos/Euro-Office/DesktopEditors/releases/latest --jq .tag_name)
+            V="${TAG#v}"
+          fi
+
+          # Sicherheitsprüfung: Pre-Releases (alpha, beta, rc, dev, preview) blockieren
+          if echo "$V" | grep -qiE '-(alpha|beta|rc|dev|preview)'; then
+            echo "Abbruch: '$V' ist ein Pre-Release. Es werden nur stabile Versionen gebaut."
+            echo "build=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          echo "version=$V" >> "$GITHUB_OUTPUT"
+
+          if gh release view "v$V" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1 && [ -z "${{ inputs.version }}" ]; then
+            echo "build=false" >> "$GITHUB_OUTPUT"
+            echo "v$V existiert bereits, nichts zu tun."
+          else
+            echo "build=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Abhängigkeiten installieren
+        if: steps.v.outputs.build == 'true'
+        run: sudo apt-get update && sudo apt-get install -y squashfs-tools xz-utils
+
+      - name: AppImage bauen
+        if: steps.v.outputs.build == 'true'
+        run: ./build-euro-office-appimage.sh "${{ steps.v.outputs.version }}"
+
+      - name: Release veröffentlichen
+        if: steps.v.outputs.build == 'true'
+        run: |
+          V="${{ steps.v.outputs.version }}"
+          F="Euro-Office-${V}-x86_64.AppImage"
+          gh release delete "v$V" --yes --cleanup-tag 2>/dev/null || true
+          gh release create "v$V" "$F" \
+            --title "Euro-Office $V (AppImage)" \
+            --notes "Automatisch gebaut aus https://github.com/Euro-Office/DesktopEditors/releases/tag/v$V"
